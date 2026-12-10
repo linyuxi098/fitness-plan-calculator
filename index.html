@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>增肌减脂计划计算器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="hero">
+    <h1>增肌减脂计划计算器</h1>
+    <p class="sub">填身高、体重，选增肌还是减脂，自动算出每天该吃多少热量和蛋白，再拆到每一餐：两餐、三餐、多餐（5 餐）都能选，多餐对增肌吃够热量和蛋白更友好。</p>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <label><span>身高（厘米）</span><input type="number" id="height" placeholder="例如 175" min="100" max="250"></label>
+      <label><span>体重</span><input type="number" id="weight" placeholder="例如 65" min="20" max="400" step="0.1"></label>
+      <label><span>体重单位</span><select id="weightUnit"><option value="kg">公斤（kg）</option><option value="jin">斤</option></select></label>
+      <label><span>年龄</span><input type="number" id="age" placeholder="例如 25" min="10" max="100"></label>
+      <label><span>性别</span><select id="sex"><option value="male">男</option><option value="female">女</option></select></label>
+      <label><span>每周训练几次</span>
+        <select id="trainingDays">
+          <option value="0">不训练</option><option value="2">1–2 次</option>
+          <option value="3" selected>3 次</option><option value="5">4–5 次</option>
+          <option value="6">6 次以上</option>
+        </select></label>
+      <label><span>目标体重（可不填，公斤）</span><input type="number" id="targetWeight" placeholder="例如 70" min="20" max="400" step="0.1"></label>
+    </div>
+    <p style="margin:14px 0 6px;font-size:14px;opacity:.75">你的目标</p>
+    <div class="goal-row">
+      <button type="button" data-goal="gain" class="active">增肌</button>
+      <button type="button" data-goal="lose">减脂</button>
+      <button type="button" data-goal="maintain">维持</button>
+    </div>
+    <p style="margin:14px 0 6px;font-size:14px;opacity:.75">一天吃几餐</p>
+    <div class="goal-row">
+      <button type="button" data-meals="3" class="active">三餐</button>
+      <button type="button" data-meals="5">多餐（5餐）</button>
+      <button type="button" data-meals="2">两餐</button>
+    </div>
+  </div>
+
+  <div class="card" id="plan">填好身高和体重，这里就会生成你的计划。</div>
+
+  <h2>每餐蛋白计算</h2>
+  <p class="sub">按上面算出的蛋白目标，填每一餐吃了什么（多餐模式还有两次加餐），看够不够。不用称重，填大概份数就行，可以填 0.5。</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>食物</th><th class="num breakfast-col">早餐</th><th class="num snack-col" style="display:none">加餐1</th><th class="num">午餐</th><th class="num snack-col" style="display:none">加餐2</th><th class="num">晚餐</th></tr></thead>
+      <tbody id="foods"></tbody>
+    </table>
+  </div>
+  <div class="card" id="mealResult"></div>
+  <div class="row-btns">
+    <button type="button" id="exampleBtn">填一个示例</button>
+    <button type="button" id="resetBtn">清空食物</button>
+    <button type="button" id="saveRecordBtn">保存今天记录</button>
+  </div>
+
+  <h2>自定义食物</h2>
+  <p class="sub">列表里没有的食物可以自己加，会保存在浏览器里。</p>
+  <div class="card">
+    <div class="small-inputs">
+      <label><span>食物名字</span><input type="text" id="customFoodName" placeholder="例如 虾"></label>
+      <label><span>每份蛋白（克）</span><input type="number" id="customFoodProtein" placeholder="例如 18" min="0" step="0.5"></label>
+      <button type="button" id="addFoodBtn">添加</button>
+    </div>
+  </div>
+
+  <h2>历史记录</h2>
+  <p class="sub">每天保存一条，看体重趋势和蛋白达标情况。数据只存在你自己的浏览器里。</p>
+  <div class="card">
+    <canvas id="weightChart"></canvas>
+    <ul id="historyList"></ul>
+  </div>
+  <div class="row-btns">
+    <button type="button" id="exportBtn">导出数据</button>
+    <label style="display:inline-block"><span style="display:none">导入</span>
+      <input type="file" id="importFile" accept="application/json" style="width:auto">
+    </label>
+    <button type="button" id="clearHistoryBtn">清空记录</button>
+  </div>
+  <p class="note">热量和蛋白都是估算值，用来定一个大概方向，不是医疗建议。有疾病、伤病或特殊情况，请先咨询医生。</p>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
