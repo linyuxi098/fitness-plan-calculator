@@ -112,7 +112,7 @@ if (typeof document !== "undefined") {
   document.querySelectorAll("[data-goal]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       goal = btn.getAttribute("data-goal");
-      document.querySelectorAll("[data-goal]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      document.querySelectorAll("[data-goal]").forEach(function (b) { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
       renderPlan();
     });
   });
@@ -120,7 +120,7 @@ if (typeof document !== "undefined") {
   document.querySelectorAll("[data-meals]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       meals = Number(btn.getAttribute("data-meals"));
-      document.querySelectorAll("[data-meals]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      document.querySelectorAll("[data-meals]").forEach(function (b) { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
       document.querySelectorAll(".breakfast-col").forEach(function (el) {
         el.style.display = meals >= 3 ? "" : "none";
       });
@@ -178,15 +178,24 @@ if (typeof document !== "undefined") {
     renderMeals();
   }
 
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
+  var MEAL_NAMES = { breakfast: "早餐", snack1: "加餐1", lunch: "午餐", snack2: "加餐2", dinner: "晚餐" };
+  function foodInput(food, meal, cls, hidden) {
+    return "<td class='num " + cls + "'" + (hidden ? " style='display:none'" : "") + "><input type='number' inputmode='decimal' min='0' step='0.5' value='0' aria-label='" +
+      escapeHtml(food.name) + " " + MEAL_NAMES[meal] + "份数' data-food='" + food.id + "' data-meal='" + meal + "'></td>";
+  }
+  function foodRowHtml(food, hideSnacks) {
+    return "<td>" + escapeHtml(food.name) + "<span class='unit'>" + escapeHtml(food.unit) + "</span></td>" +
+      foodInput(food, "breakfast", "breakfast-col", false) +
+      foodInput(food, "snack1", "snack-col", hideSnacks) +
+      foodInput(food, "lunch", "", false) +
+      foodInput(food, "snack2", "snack-col", hideSnacks) +
+      foodInput(food, "dinner", "", false);
+  }
   var tbody = document.getElementById("foods");
   FOODS.forEach(function (food) {
     var tr = document.createElement("tr");
-    tr.innerHTML = "<td>" + food.name + "<span class='unit'>" + food.unit + "</span></td>" +
-      "<td class='num breakfast-col'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='breakfast'></td>" +
-      "<td class='num snack-col' style='display:none'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='snack1'></td>" +
-      "<td class='num'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='lunch'></td>" +
-      "<td class='num snack-col' style='display:none'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='snack2'></td>" +
-      "<td class='num'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='dinner'></td>";
+    tr.innerHTML = foodRowHtml(food, true);
     tbody.appendChild(tr);
   });
 
@@ -215,7 +224,7 @@ if (typeof document !== "undefined") {
       (meals === 5 ? "加餐2约 <strong>" + r.snack2 + "</strong> 克 · " : "") +
       "晚餐约 <strong>" + r.dinner +
       "</strong> 克<br>全天约 <strong>" + r.total + "</strong> 克 / 目标 " + target + " 克" +
-      "<div class='bar'><div style='width:" + pct + "%'></div></div>";
+      "<div class='bar' role='progressbar' aria-label='蛋白达标进度' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + Math.round(pct) + "'><div style='width:" + pct + "%'></div></div>";
     if (r.total >= target) {
       html += "<span class='ok'>蛋白达标了。</span>";
     } else {
@@ -272,12 +281,7 @@ if (typeof document !== "undefined") {
     tbody.innerHTML = "";
     FOODS.forEach(function (food) {
       var tr = document.createElement("tr");
-      tr.innerHTML = "<td>" + food.name + "<span class='unit'>" + food.unit + "</span></td>" +
-        "<td class='num breakfast-col'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='breakfast'></td>" +
-        "<td class='num snack-col'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='snack1'></td>" +
-        "<td class='num'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='lunch'></td>" +
-        "<td class='num snack-col'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='snack2'></td>" +
-        "<td class='num'><input type='number' min='0' step='0.5' value='0' data-food='" + food.id + "' data-meal='dinner'></td>";
+      tr.innerHTML = foodRowHtml(food, false);
       tbody.appendChild(tr);
     });
     document.querySelectorAll("input[data-food]").forEach(function (input) {

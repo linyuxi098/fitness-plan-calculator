@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f9d63">
+<meta name="description" content="填身高体重，生成增肌减脂热量与蛋白计划，支持两餐、三餐、多餐。">
 <title>增肌减脂计划计算器</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,10 +17,10 @@
 
   <div class="card">
     <div class="grid">
-      <label><span>身高（厘米）</span><input type="number" id="height" placeholder="例如 175" min="100" max="250"></label>
-      <label><span>体重</span><input type="number" id="weight" placeholder="例如 65" min="20" max="400" step="0.1"></label>
+      <label><span>身高（厘米）</span><input type="number" id="height" inputmode="numeric" autocomplete="off" placeholder="例如 175" min="100" max="250"></label>
+      <label><span>体重</span><input type="number" id="weight" inputmode="decimal" autocomplete="off" placeholder="例如 65" min="20" max="400" step="0.1"></label>
       <label><span>体重单位</span><select id="weightUnit"><option value="kg">公斤（kg）</option><option value="jin">斤</option></select></label>
-      <label><span>年龄</span><input type="number" id="age" placeholder="例如 25" min="10" max="100"></label>
+      <label><span>年龄</span><input type="number" id="age" inputmode="numeric" autocomplete="off" placeholder="例如 25" min="10" max="100"></label>
       <label><span>性别</span><select id="sex"><option value="male">男</option><option value="female">女</option></select></label>
       <label><span>每周训练几次</span>
         <select id="trainingDays">
@@ -26,19 +28,19 @@
           <option value="3" selected>3 次</option><option value="5">4–5 次</option>
           <option value="6">6 次以上</option>
         </select></label>
-      <label><span>目标体重（可不填，公斤）</span><input type="number" id="targetWeight" placeholder="例如 70" min="20" max="400" step="0.1"></label>
+      <label><span>目标体重（可不填，公斤）</span><input type="number" id="targetWeight" inputmode="decimal" autocomplete="off" placeholder="例如 70" min="20" max="400" step="0.1"></label>
     </div>
     <p style="margin:14px 0 6px;font-size:14px;opacity:.75">你的目标</p>
-    <div class="goal-row">
-      <button type="button" data-goal="gain" class="active">增肌</button>
-      <button type="button" data-goal="lose">减脂</button>
-      <button type="button" data-goal="maintain">维持</button>
+    <div class="goal-row" role="group" aria-label="你的目标">
+      <button type="button" data-goal="gain" class="active" aria-pressed="true">增肌</button>
+      <button type="button" data-goal="lose" aria-pressed="false">减脂</button>
+      <button type="button" data-goal="maintain" aria-pressed="false">维持</button>
     </div>
     <p style="margin:14px 0 6px;font-size:14px;opacity:.75">一天吃几餐</p>
-    <div class="goal-row">
-      <button type="button" data-meals="3" class="active">三餐</button>
-      <button type="button" data-meals="5">多餐（5餐）</button>
-      <button type="button" data-meals="2">两餐</button>
+    <div class="goal-row" role="group" aria-label="一天吃几餐">
+      <button type="button" data-meals="3" class="active" aria-pressed="true">三餐</button>
+      <button type="button" data-meals="5" aria-pressed="false">多餐（5餐）</button>
+      <button type="button" data-meals="2" aria-pressed="false">两餐</button>
     </div>
   </div>
 
@@ -48,7 +50,8 @@
   <p class="sub">按上面算出的蛋白目标，填每一餐吃了什么（多餐模式还有两次加餐），看够不够。不用称重，填大概份数就行，可以填 0.5。</p>
   <div class="card">
     <table>
-      <thead><tr><th>食物</th><th class="num breakfast-col">早餐</th><th class="num snack-col" style="display:none">加餐1</th><th class="num">午餐</th><th class="num snack-col" style="display:none">加餐2</th><th class="num">晚餐</th></tr></thead>
+      <caption class="visually-hidden">每餐食物份数，可填 0.5</caption>
+      <thead><tr><th scope="col">食物</th><th scope="col" class="num breakfast-col">早餐</th><th scope="col" class="num snack-col" style="display:none">加餐1</th><th scope="col" class="num">午餐</th><th scope="col" class="num snack-col" style="display:none">加餐2</th><th scope="col" class="num">晚餐</th></tr></thead>
       <tbody id="foods"></tbody>
     </table>
   </div>
@@ -64,7 +67,7 @@
   <div class="card">
     <div class="small-inputs">
       <label><span>食物名字</span><input type="text" id="customFoodName" placeholder="例如 虾"></label>
-      <label><span>每份蛋白（克）</span><input type="number" id="customFoodProtein" placeholder="例如 18" min="0" step="0.5"></label>
+      <label><span>每份蛋白（克）</span><input type="number" id="customFoodProtein" inputmode="decimal" autocomplete="off" placeholder="例如 18" min="0" step="0.5"></label>
       <button type="button" id="addFoodBtn">添加</button>
     </div>
   </div>
@@ -72,13 +75,13 @@
   <h2>历史记录</h2>
   <p class="sub">每天保存一条，看体重趋势和蛋白达标情况。数据只存在你自己的浏览器里。</p>
   <div class="card">
-    <canvas id="weightChart"></canvas>
+    <canvas id="weightChart" role="img" aria-label="体重趋势图，数据见下方历史记录列表"></canvas>
     <ul id="historyList"></ul>
   </div>
   <div class="row-btns">
     <button type="button" id="exportBtn">导出数据</button>
-    <label style="display:inline-block"><span style="display:none">导入</span>
-      <input type="file" id="importFile" accept="application/json" style="width:auto">
+    <label class="file-btn">导入数据
+      <input type="file" id="importFile" accept="application/json" class="visually-hidden">
     </label>
     <button type="button" id="clearHistoryBtn">清空记录</button>
   </div>
